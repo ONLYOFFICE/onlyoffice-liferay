@@ -19,6 +19,7 @@
 package com.onlyoffice.liferay.docs.sdk.service;
 
 import com.liferay.document.library.kernel.model.DLVersionNumberIncrease;
+import com.liferay.document.library.kernel.service.DLAppLocalService;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.lock.Lock;
@@ -60,6 +61,8 @@ public class CallbackServiceImpl extends DefaultCallbackService {
     @Reference
     private DLAppService dlAppService;
     @Reference
+    private DLAppLocalService dlAppLocalService;
+    @Reference
     private UrlManager urlManager;
     @Reference
     private FileEntryUtils fileEntryUtils;
@@ -82,6 +85,12 @@ public class CallbackServiceImpl extends DefaultCallbackService {
 
     public void handlerEditing(final Callback callback, final String fileId) throws Exception {
         List<Action> actions = callback.getActions();
+        // Document Server leaves actions out when no user connected or disconnected, e.g. when it answers
+        // the "info" command that LockModelListener sends
+        if (actions == null) {
+            return;
+        }
+
         FileEntryUtils.FileEntryKeys fileEntryKeys = fileEntryUtils.deformatFileId(fileId);
 
         for (Action action : actions) {
@@ -107,89 +116,32 @@ public class CallbackServiceImpl extends DefaultCallbackService {
     }
 
     public void handlerSave(final Callback callback, final String fileId) throws Exception {
-        String key = callback.getKey();
-        String fileUrl = callback.getUrl();
-        List<Action> actions = callback.getActions();
-        FileEntryUtils.FileEntryKeys fileEntryKeys = fileEntryUtils.deformatFileId(fileId);
+        FileEntry fileEntry = getFileEntryAsChangesAuthor(callback, fileId);
 
-        for (Action action : actions) {
-            long userId = Long.parseLong(action.getUserid());
+        requireLockedInEditor(fileEntry, callback.getKey());
 
-            SecurityUtils.setUserAuthentication(userId);
-
-            FileEntry fileEntry = dlAppService.getFileEntryByUuidAndGroupId(
-                    fileEntryKeys.getUuid(),
-                    fileEntryKeys.getGroupId()
-            );
-
-            if (!editorLockManager.isLockedInEditor(fileEntry)) {
-                throw new RuntimeException(
-                        MessageFormat.format(
-                                "FileEntry with ID ({0}) is not locked in ONLYOFFICE Docs Editor",
-                                String.valueOf(fileEntry.getFileEntryId())
-                        )
-                );
-            }
-
-            if (editorLockManager.isLockedInEditor(fileEntry)
-                    && !editorLockManager.isValidDocumentKey(fileEntry, key)) {
-                throw new RuntimeException(
-                        MessageFormat.format(
-                                "FileEntry with ID ({0}) is locked in ONLYOFFICE Docs Editor, but key ({1}) is"
-                                        + "not valid",
-                                String.valueOf(fileEntry.getFileEntryId()),
-                                key
-                        )
-                );
-            }
-
-            saveFileEntry(
-                    fileEntry,
-                    urlManager.replaceToInnerDocumentServerUrl(fileUrl),
-                    DLVersionNumberIncrease.MAJOR,
-                    false
-            );
-        }
+        saveFileEntry(
+                fileEntry,
+                urlManager.replaceToInnerDocumentServerUrl(callback.getUrl()),
+                DLVersionNumberIncrease.MAJOR,
+                false
+        );
     }
 
     public void handlerClosed(final Callback callback, final String fileId) throws Exception {
-        String key = callback.getKey();
-        List<Action> actions = callback.getActions();
         FileEntryUtils.FileEntryKeys fileEntryKeys = fileEntryUtils.deformatFileId(fileId);
 
-        for (Action action : actions) {
-            long userId = Long.parseLong(action.getUserid());
+        // Read without a permission check: when Document Server closes the session itself (expired editors,
+        // cleanup after a build) the callback names no user to act as, and unlockFromEditor acts as the lock
+        // owner anyway
+        FileEntry fileEntry = dlAppLocalService.getFileEntryByUuidAndGroupId(
+                fileEntryKeys.getUuid(),
+                fileEntryKeys.getGroupId()
+        );
 
-            SecurityUtils.setUserAuthentication(userId);
+        requireLockedInEditor(fileEntry, callback.getKey());
 
-            FileEntry fileEntry = dlAppService.getFileEntryByUuidAndGroupId(
-                    fileEntryKeys.getUuid(),
-                    fileEntryKeys.getGroupId()
-            );
-
-            if (!editorLockManager.isLockedInEditor(fileEntry)) {
-                throw new RuntimeException(
-                        MessageFormat.format(
-                                "FileEntry with ID ({0}) is not locked in ONLYOFFICE Docs Editor",
-                                String.valueOf(fileEntry.getFileEntryId())
-                        )
-                );
-            }
-
-            if (editorLockManager.isLockedInEditor(fileEntry)
-                    && !editorLockManager.isValidDocumentKey(fileEntry, key)) {
-                throw new RuntimeException(
-                        MessageFormat.format(
-                                "FileEntry with ID ({0}) is locked in ONLYOFFICE Docs Editor, but key ({1}) is"
-                                        + "not valid",
-                                String.valueOf(fileEntry.getFileEntryId()),
-                                key
-                        )
-                );
-            }
-
-            editorLockManager.unlockFromEditor(fileEntry);
-        }
+        editorLockManager.unlockFromEditor(fileEntry);
     }
 
     public void handlerForcesave(final Callback callback, final String fileId) throws Exception {
@@ -198,47 +150,59 @@ public class CallbackServiceImpl extends DefaultCallbackService {
             return;
         }
 
-        String key = callback.getKey();
-        String fileUrl = callback.getUrl();
-        List<Action> actions = callback.getActions();
+        FileEntry fileEntry = getFileEntryAsChangesAuthor(callback, fileId);
+
+        requireLockedInEditor(fileEntry, callback.getKey());
+
+        saveFileEntry(
+                fileEntry,
+                urlManager.replaceToInnerDocumentServerUrl(callback.getUrl()),
+                DLVersionNumberIncrease.MINOR,
+                true
+        );
+    }
+
+    private FileEntry getFileEntryAsChangesAuthor(final Callback callback, final String fileId)
+            throws PortalException {
+        // On a save users holds just the author of the last changes. actions is not the user to go by: on a save
+        // it names whoever closed the editor last, and a force save by timer or by command has none
+        List<String> users = callback.getUsers();
+        if (users == null || users.isEmpty()) {
+            throw new RuntimeException(
+                    MessageFormat.format(
+                            "Callback for document with key ({0}) names no author of the changes",
+                            callback.getKey()
+                    )
+            );
+        }
+
+        SecurityUtils.setUserAuthentication(Long.parseLong(users.get(0)));
+
         FileEntryUtils.FileEntryKeys fileEntryKeys = fileEntryUtils.deformatFileId(fileId);
 
-        for (Action action : actions) {
-            long userId = Long.parseLong(action.getUserid());
+        return dlAppService.getFileEntryByUuidAndGroupId(
+                fileEntryKeys.getUuid(),
+                fileEntryKeys.getGroupId()
+        );
+    }
 
-            SecurityUtils.setUserAuthentication(userId);
-
-            FileEntry fileEntry = dlAppService.getFileEntryByUuidAndGroupId(
-                    fileEntryKeys.getUuid(),
-                    fileEntryKeys.getGroupId()
+    private void requireLockedInEditor(final FileEntry fileEntry, final String key) {
+        if (!editorLockManager.isLockedInEditor(fileEntry)) {
+            throw new RuntimeException(
+                    MessageFormat.format(
+                            "FileEntry with ID ({0}) is not locked in ONLYOFFICE Docs Editor",
+                            String.valueOf(fileEntry.getFileEntryId())
+                    )
             );
+        }
 
-            if (!editorLockManager.isLockedInEditor(fileEntry)) {
-                throw new RuntimeException(
-                        MessageFormat.format(
-                                "FileEntry with ID ({0}) is not locked in ONLYOFFICE Docs Editor",
-                                String.valueOf(fileEntry.getFileEntryId())
-                        )
-                );
-            }
-
-            if (editorLockManager.isLockedInEditor(fileEntry)
-                    && !editorLockManager.isValidDocumentKey(fileEntry, key)) {
-                throw new RuntimeException(
-                        MessageFormat.format(
-                                "FileEntry with ID ({0}) is locked in ONLYOFFICE Docs Editor, but key ({1}) is"
-                                        + "not valid",
-                                String.valueOf(fileEntry.getFileEntryId()),
-                                key
-                        )
-                );
-            }
-
-            saveFileEntry(
-                    fileEntry,
-                    urlManager.replaceToInnerDocumentServerUrl(fileUrl),
-                    DLVersionNumberIncrease.MINOR,
-                    true
+        if (!editorLockManager.isValidDocumentKey(fileEntry, key)) {
+            throw new RuntimeException(
+                    MessageFormat.format(
+                            "FileEntry with ID ({0}) is locked in ONLYOFFICE Docs Editor, but key ({1}) is not valid",
+                            String.valueOf(fileEntry.getFileEntryId()),
+                            key
+                    )
             );
         }
     }
