@@ -33,11 +33,17 @@ One source tree per supported Liferay platform. `release.json` maps a platform n
 
 | release.json name | branch |
 |---|---|
-| CE-7.2 | *(none — built from the default branch, i.e. this line of development)* |
-| CE-7.3 / CE-7.4 | `feature/portal-7.3` / `feature/portal-7.4` |
-| DXP-7.2 / 7.3 / 2024 / 2025 / 2026 | `feature/dxp-7.2` … `feature/dxp-2026` |
+| CE-7.4 | *(none — built from the default branch, i.e. this line of development)* |
+| DXP-2024 / 2025 / 2026 | `feature/dxp-2024` … `feature/dxp-2026` |
+| DXP-7.3 | `feature/dxp-7.3` — maintenance only, see below |
 
-Each branch pins its own `<liferay.bom.version>` and, importantly, **carries genuinely different Java code** — Liferay's `DLPreviewRendererProvider`, display-context, and portlet APIs changed across versions, so e.g. `feature/dxp-2026` has diverged substantially from `develop` (~500 lines). A change made here does not exist on the other branches; porting is a manual, per-branch cherry-pick. Work happens on `develop`; `master` is the release branch.
+Each branch pins its own `<liferay.bom.version>` and may carry different Java code — Liferay's `DLPreviewRendererProvider`, display-context, and portlet APIs changed across versions. Work happens on `develop`; `master` is the release branch.
+
+Changes flow forward by merge: `develop` → `feature/dxp-2024` → `feature/dxp-2025` → `feature/dxp-2026`. `develop` and `feature/dxp-2024` share the 7.4 API and differ only in `pom.xml`/`FileEntryUtils`; later DXP branches diverge further, so expect to resolve conflicts on each hop.
+
+`feature/dxp-7.3` uses the pre-7.4 API and must **never** receive a merge from `develop` — that would pull in 7.4-only code. Port only necessary fixes to it by cherry-pick. DXP 7.3 is in Liferay's Limited Support until 2027-10-12; drop it from `release.json` after that.
+
+Platforms dropped as end-of-life: CE 7.2, CE 7.3, DXP 7.2 (their branches are no longer built).
 
 Release flow: bump the version in `pom.xml` **and** `bnd.bnd` (`Bundle-Version`), add a `## <version>` section to `CHANGELOG.md`. Pushing to `master` makes `create-tag.yml` read the first version number out of `CHANGELOG.md` and push a `v<version>` tag, which triggers the matrix build + GitHub release.
 
@@ -74,7 +80,7 @@ Because DS field injection can't feed a superclass constructor, every `sdk/` imp
 - **REST (JAX-RS whiteboard)** — `controller/OnlyofficeDocsRESTApplication` mounts everything under `/o/onlyoffice-docs` with `liferay.access.control.disable=true` and guest access allowed, so **each controller authenticates for itself**: `CallbackController`/`DownloadController` verify the JWT header from `SettingsManager`, then act as a Liferay user via `SecurityUtils`; `ConvertController`/`FeatureController` authenticate from the servlet session instead.
 - **`utils/SecurityUtils`** is how any of that code gets a Liferay identity: `setUserAuthentication` sets `PrincipalThreadLocal` + `PermissionThreadLocal`, and `runAs(work, userId)` does it with restore in a `finally`. Callbacks arrive from the Document Server with no Liferay session, so nothing in the callback path works without it. Permission checks still happen explicitly (`utils/PermissionUtils`, `fileEntry.containsPermission`) — the whiteboard disables Liferay's own access control.
 - **Portlets** — `EditorPortlet` (`/edit.jsp`) builds the `Config` via `ConfigService`, serializes it to a request attribute, and takes the provisional lock; `ConvertPortlet` (`/convert.jsp`). Both are `category.hidden` and reached by explicit URL, extending `AbstractDefaultPortlet` → which swaps in `ResourceBundlePortletConfigWrapper` so this bundle's `content/Language*.properties` resolve inside JSPs.
-- **DL UI integration** — `ui/EditMenuContextFactory` + `EditMenuContext` add the "Edit in ONLYOFFICE" / convert menu items to file entries; `ui/EditToolbarContributorContext` adds the folder-level "create" item; `ui/CreateMVCRenderCommand` + `CreateMVCActionCommand` implement `mvc.command.name=/document_library/create_onlyoffice` registered against `DLPortletKeys.DOCUMENT_LIBRARY{,_ADMIN}`; `ui/OnlyofficePreviewRendererProviderFactory` registers a `DLPreviewRendererProvider` **programmatically in `@Activate`** (not via `@Component`) because the `content.type` property has to be computed from the SDK's viewable-format list.
+- **DL UI integration** — `ui/EditMenuContextFactory` + `EditMenuContext` add the "Edit in ONLYOFFICE" / convert menu items to file entries; `ui/EditToolbarContributorContext` adds the folder-level "create" item; `ui/CreateMVCRenderCommand` + `CreateMVCActionCommand` implement `mvc.command.name=/document_library/create_onlyoffice` registered against `DLPortletKeys.DOCUMENT_LIBRARY{,_ADMIN}`; `ui/OnlyofficePreviewRendererProvider` is a `DLPreviewRendererProvider` that reports the SDK's viewable formats via `getMimeTypes()` and outranks the default one with `service.ranking=100`.
 - **Desktop-app support** — `api/OnlyOfficeDesktopLogin` and `api/OnlyOfficeStatus` are HTTP-whiteboard servlets under `/onlyoffice/...`; `dynamic/DesktopJSDynamicInclude` injects `js/desktop.js` into the portal `top_head` only when the User-Agent contains `AscDesktopEditor`.
 
 ### Configuration
