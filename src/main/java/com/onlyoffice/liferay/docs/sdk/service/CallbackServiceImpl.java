@@ -246,26 +246,7 @@ public class CallbackServiceImpl extends DefaultCallbackService {
 
     private void handlerDisconnecting(final Callback callback, final FileEntry fileEntry)
             throws PortalException {
-        String key = callback.getKey();
-
-        if (!editorLockManager.isLockedInEditor(fileEntry)) {
-            throw new RuntimeException(
-                    MessageFormat.format(
-                            "FileEntry with ID ({0}) is not locked in ONLYOFFICE Docs Editor",
-                            String.valueOf(fileEntry.getFileEntryId())
-                    )
-            );
-        }
-
-        if (editorLockManager.isLockedInEditor(fileEntry) && !editorLockManager.isValidDocumentKey(fileEntry, key)) {
-            throw new RuntimeException(
-                    MessageFormat.format(
-                            "FileEntry with ID ({0}) is locked in ONLYOFFICE Docs Editor, but key ({1}) is not valid",
-                            String.valueOf(fileEntry.getFileEntryId()),
-                            key
-                    )
-            );
-        }
+        requireLockedInEditor(fileEntry, callback.getKey());
 
         List<String> users = callback.getUsers();
 
