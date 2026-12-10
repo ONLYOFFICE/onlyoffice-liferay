@@ -49,16 +49,16 @@ import com.liferay.portal.kernel.util.WebKeys;
 import com.onlyoffice.liferay.docs.utils.EditorLockManager;
 import com.onlyoffice.liferay.docs.utils.PermissionUtils;
 import com.onlyoffice.manager.document.DocumentManager;
-
-import java.util.List;
-import java.util.ResourceBundle;
-import java.util.UUID;
 import jakarta.portlet.MutableRenderParameters;
 import jakarta.portlet.PortletRequest;
 import jakarta.portlet.PortletURL;
 import jakarta.portlet.WindowStateException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
+import java.util.List;
+import java.util.ResourceBundle;
+import java.util.UUID;
 
 public class EditMenuContext extends BaseDLViewFileVersionDisplayContext {
     private static final Log log = LogFactoryUtil.getLog(EditMenuContext.class);

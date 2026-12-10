@@ -20,14 +20,14 @@ package com.onlyoffice.liferay.docs.api;
 
 import com.liferay.portal.kernel.json.JSONFactoryUtil;
 import com.liferay.portal.kernel.json.JSONObject;
-import org.osgi.service.component.annotations.Component;
-
-import java.io.IOException;
 import jakarta.servlet.Servlet;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.osgi.service.component.annotations.Component;
+
+import java.io.IOException;
 
 @Component(
         immediate = true,
