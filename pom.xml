@@ -59,7 +59,21 @@
     </profiles>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <jackson.version>2.21.8</jackson.version>
     </properties>
+    <dependencyManagement>
+        <dependencies>
+            <!-- docs-integration-sdk aligns Jackson with this BOM, but the import does not reach consumers:
+                 without it java-jwt pulls a newer jackson-core than the databind the SDK is built with -->
+            <dependency>
+                <groupId>com.fasterxml.jackson</groupId>
+                <artifactId>jackson-bom</artifactId>
+                <version>${jackson.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
     <dependencies>
         <dependency>
             <groupId>com.liferay.portal</groupId>
@@ -100,12 +114,11 @@
         <dependency>
             <groupId>com.onlyoffice</groupId>
             <artifactId>docs-integration-sdk</artifactId>
-            <version>1.9.0</version>
+            <version>1.11.0</version>
         </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.jaxrs</groupId>
             <artifactId>jackson-jaxrs-json-provider</artifactId>
-            <version>2.17.1</version>
         </dependency>
     </dependencies>
     <build>
