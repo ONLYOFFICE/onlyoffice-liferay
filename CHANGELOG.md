@@ -9,6 +9,11 @@
 - updated com.onlyoffice:docs-integration-sdk to v1.11.0, see [ONLYOFFICE/docs-integration-sdk-java v1.11.0](https://github.com/ONLYOFFICE/docs-integration-sdk-java/releases/tag/v1.11.0)
 - tokens of the download and callback requests are refused when issued for another operation
 
+## Fixed
+- a document stayed locked when ONLYOFFICE Docs closed the editing session without naming a user
+- force save by timer or by command was not saved
+- versions are saved on behalf of the author of the changes, not of the user who closed the editor last
+
 ## 3.1.0
 ## Added
 - support ONLYOFFICE Docs v9.1.0
