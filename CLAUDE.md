@@ -23,23 +23,25 @@ mvn verify                             # puts the jar in bundles/osgi/modules
 docker compose -f docker/docker-compose.yml up   # mounts that dir as /opt/liferay/deploy
 ```
 
-`liferay/portal` image tag in `docker/docker-compose.yml` matches the branch's target Liferay version.
+The Liferay image in `docker/docker-compose.yml` matches the branch's target Liferay version (`liferay/portal` on `develop`, `liferay/dxp` on the DXP branches, which need a license).
 
-Build specifics: `maven-compiler-plugin` targets `release 8` (source must stay Java 8-compatible), CI builds with JDK 21. Runtime deps are copied to `target/lib` and embedded into the bundle via `-includeresource` in `bnd.bnd`; anything added as a `runtime`-scope dependency lands inside the jar, so keep Liferay/OSGi/portlet APIs `provided`.
+Build specifics: `maven-compiler-plugin` targets `release 8` (source must stay Java 8-compatible), CI builds with JDK 21. Build locally with JDK 21 too: on JDK 25 Lombok 1.18.36 silently generates nothing and compilation fails on missing getters. Runtime deps are copied to `target/lib` and embedded into the bundle via `-includeresource` in `bnd.bnd`; anything added as a `runtime`-scope dependency lands inside the jar, so keep Liferay/OSGi/portlet APIs `provided`.
 
 ## Multi-branch layout — read this before editing
 
 One source tree per supported Liferay platform. `release.json` maps a platform name to the branch it is built from, and both `artifact.yml` and `release.yml` fan out over that file, so a release produces one jar per entry:
 
-| release.json name | branch |
-|---|---|
-| CE-7.4 | *(none — built from the default branch, i.e. this line of development)* |
-| DXP-2024 / 2025 / 2026 | `feature/dxp-2024` … `feature/dxp-2026` |
-| DXP-7.3 | `feature/dxp-7.3` — maintenance only, see below |
+| release.json name | branch | `liferay.bom.version` | servlet API |
+|---|---|---|---|
+| CE-7.4 | `develop` *(no `branch` in `release.json` — built from the default branch)* | `7.4.3.132` | `javax` |
+| DXP-2024 | `feature/dxp-2024` | `2024.q4.7` | `javax` |
+| DXP-2025 | `feature/dxp-2025` | `2025.q4.9` | `jakarta` |
+| DXP-2026 | `feature/dxp-2026` | `2026.q2.0` | `jakarta` |
+| DXP-7.3 | `feature/dxp-7.3` — maintenance only, see below | `7.3.10.3` | `javax` |
 
 Each branch pins its own `<liferay.bom.version>` and may carry different Java code — Liferay's `DLPreviewRendererProvider`, display-context, and portlet APIs changed across versions. Work happens on `develop`; `master` is the release branch.
 
-Changes flow forward by merge: `develop` → `feature/dxp-2024` → `feature/dxp-2025` → `feature/dxp-2026`. `develop` and `feature/dxp-2024` share the 7.4 API and differ only in `pom.xml`/`FileEntryUtils`; later DXP branches diverge further, so expect to resolve conflicts on each hop.
+Changes flow forward by merge: `develop` → `feature/dxp-2024` → `feature/dxp-2025` → `feature/dxp-2026`. `develop` and `feature/dxp-2024` share the 7.4 API and differ only in `pom.xml`/`FileEntryUtils`; later DXP branches diverge further, so expect to resolve conflicts on each hop — keep the target branch's side for platform-specific files (`pom.xml`, `docker/docker-compose.yml`, Liferay-API code). From `feature/dxp-2025` on, servlet imports are `jakarta.*` instead of `javax.*`; on those branches `checkstyle:check` currently fails on `CustomImportOrder` for those imports (pre-existing, not yet fixed).
 
 `feature/dxp-7.3` uses the pre-7.4 API and must **never** receive a merge from `develop` — that would pull in 7.4-only code. Port only necessary fixes to it by cherry-pick. DXP 7.3 is in Liferay's Limited Support until 2027-10-12; drop it from `release.json` after that.
 
