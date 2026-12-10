@@ -57,6 +57,20 @@ Use **ONLYOFFICE Docs Cloud** if you prefer not to maintain your own server — 
 
 👉 [Get started here](https://www.onlyoffice.com/docs-registration)
 
+## Supported Liferay versions 📦
+
+Liferay introduces breaking API changes between its releases, so the app is built separately for each Liferay platform. Download the `.jar` that matches your Liferay version from the [Releases](https://github.com/ONLYOFFICE/onlyoffice-liferay/releases) page, or pick the matching package on Liferay Marketplace.
+
+| Package | Liferay version |
+|---|---|
+| `CE-7.4` | Liferay Portal CE 7.4 GA125 – GA132 |
+| `DXP-7.3` | Liferay DXP 7.3 |
+| `DXP-2024` | Liferay DXP 2024.Q3 – 2025.Q2 (including 2025.Q1 LTS) |
+| `DXP-2025` | Liferay DXP 2025.Q3 – 2025.Q4 |
+| `DXP-2026` | Liferay DXP 2026.Q1 LTS – 2026.Q4 |
+
+Liferay DXP 7.4 updates, 2024.Q1 and 2024.Q2 are not supported by the current version of the app.
+
 ## Installing ONLYOFFICE app for Liferay
 
 Either install it from [Liferay Marketplace](https://web.liferay.com/marketplace/-/mp/application/171169174) or if you're building the app by yourself simply put compiled .jar file from `build\libs` folder to `/opt/liferay/deploy`. Liferay will install it automatically.
