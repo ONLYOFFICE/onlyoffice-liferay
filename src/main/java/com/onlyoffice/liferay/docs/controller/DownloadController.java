@@ -28,6 +28,7 @@ import com.onlyoffice.liferay.docs.utils.FileEntryUtils;
 import com.onlyoffice.liferay.docs.utils.SecurityUtils;
 import com.onlyoffice.manager.security.JwtManager;
 import com.onlyoffice.manager.settings.SettingsManager;
+import com.onlyoffice.model.security.JwtOperation;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -105,7 +106,7 @@ public class DownloadController {
         }
 
         try {
-            jwtManager.verify(token);
+            jwtManager.verify(token, JwtOperation.DOWNLOAD);
         } catch (Exception e) {
             return false;
         }
