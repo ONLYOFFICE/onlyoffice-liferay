@@ -52,16 +52,21 @@ public final class FileEntryUtils {
             documentServerClient.getFile(fileUrl, Files.newOutputStream(tempFile.toPath()));
 
             return dlAppService.addFileEntry(
-                    repositoryId,
-                    folderId,
-                    fileName,
-                    MimeTypesUtil.getContentType(fileName),
-                    fileName,
-                    "",
-                    changeLog,
-                    tempFile,
-                    ServiceContextThreadLocal.getServiceContext()
-            );
+                        null,
+                        repositoryId,
+                        folderId,
+                        fileName,
+                        MimeTypesUtil.getContentType(fileName),
+                        fileName,
+                        fileName,
+                        "",
+                        changeLog,
+                        tempFile,
+                        null,
+                        null,
+                        null,
+                        ServiceContextThreadLocal.getServiceContext()
+                );
 
         } finally {
             FileUtil.delete(tempFile);
@@ -76,16 +81,20 @@ public final class FileEntryUtils {
             documentServerClient.getFile(fileUrl, Files.newOutputStream(tempFile.toPath()));
 
             return dlAppService.updateFileEntry(
-                    fileEntry.getFileEntryId(),
-                    fileEntry.getFileName(),
-                    fileEntry.getMimeType(),
-                    fileEntry.getTitle(),
-                    fileEntry.getDescription(),
-                    "",
-                    dlVersionNumberIncrease,
-                    tempFile,
-                    ServiceContextThreadLocal.getServiceContext()
-            );
+                        fileEntry.getFileEntryId(),
+                        fileEntry.getFileName(),
+                        fileEntry.getMimeType(),
+                        fileEntry.getTitle(),
+                        fileEntry.getTitle(),
+                        fileEntry.getDescription(),
+                        "",
+                        dlVersionNumberIncrease,
+                        tempFile,
+                        null,
+                        null,
+                        null,
+                        ServiceContextThreadLocal.getServiceContext()
+                );
 
         } finally {
             FileUtil.delete(tempFile);
