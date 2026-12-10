@@ -31,13 +31,17 @@ Build specifics: `maven-compiler-plugin` targets `release 8` (source must stay J
 
 One source tree per supported Liferay platform. `release.json` maps a platform name to the branch it is built from, and both `artifact.yml` and `release.yml` fan out over that file, so a release produces one jar per entry:
 
-| release.json name | branch | `liferay.bom.version` | servlet API |
-|---|---|---|---|
-| CE-7.4 | `develop` *(no `branch` in `release.json` — built from the default branch)* | `7.4.3.132` | `javax` |
-| DXP-2024 | `feature/dxp-2024` | `2024.q4.7` | `javax` |
-| DXP-2025 | `feature/dxp-2025` | `2025.q4.12` | `jakarta` |
-| DXP-2026 | `feature/dxp-2026` | `2026.q4.2` | `jakarta` |
-| DXP-7.3 | `feature/dxp-7.3` — maintenance only, see below | `7.3.10.u36` | `javax` |
+| release.json name | branch | `liferay.bom.version` | covers | servlet API |
+|---|---|---|---|---|
+| CE-7.4 | `develop` *(no `branch` in `release.json` — built from the default branch)* | `7.4.3.132` | CE 7.4 GA125–GA132 | `javax` |
+| DXP-2024 | `feature/dxp-2024` | `2024.q4.7` | DXP 2024.Q3–2025.Q2 | `javax` |
+| DXP-2025 | `feature/dxp-2025` | `2025.q4.12` | DXP 2025.Q3–2025.Q4 | `jakarta` |
+| DXP-2026 | `feature/dxp-2026` | `2026.q4.2` | DXP 2026.Q1–2026.Q4 | `jakarta` |
+| DXP-7.3 | `feature/dxp-7.3` — maintenance only, see below | `7.3.10.u36` | DXP 7.3 | `javax` |
+
+Branches are named by year, but Liferay's breaking changes fall mid-year: 2024.Q3 changed `DLAppService.addFileEntry`/`updateFileEntry` and `FileExtensionException`, 2025.Q3 moved to `jakarta.*`. "Covers" is the range each branch compiles against (checked with `-Dliferay.bom.version=<release>`; `develop` needs `release.dxp.*` artifacts swapped in for DXP BOMs). Nothing covers DXP 7.4 updates, 2024.Q1 or 2024.Q2. Keep the `liferay` field of each `release.json` entry in sync with this table and the README: `release.yml` appends it to the GitHub release notes.
+
+Support policy, following Liferay's own Marketplace apps: a Liferay release is supported while it is in Liferay Premium Support (LTS = each year's Q1: 3 years; other quarters: 1 year). When a new quarter ships, build the newest branch against it; when a release leaves Premium Support, drop it from the table and `release.json`.
 
 Each branch pins its own `<liferay.bom.version>` and may carry different Java code — Liferay's `DLPreviewRendererProvider`, display-context, and portlet APIs changed across versions. Work happens on `develop`; `master` is the release branch.
 
