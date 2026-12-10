@@ -5,6 +5,10 @@ Bundle-Version: 3.1.0
 Import-Package: \
     !jdk.net,\
     !org.brotli.dec,\
+    !com.aayushatharva.brotli4j.*,\
+    !com.github.luben.zstd,\
+    !org.apache.commons.compress.*,\
+    !org.newsclub.net.unix,\
     !org.conscrypt,\
     !org.slf4j.impl,\
     !org.glassfish.hk2.osgiresourcelocator,\
