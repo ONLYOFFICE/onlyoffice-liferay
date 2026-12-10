@@ -1,21 +1,26 @@
 [
     {
+        "name": "CE-7.4",
+        "liferay": "Liferay Portal CE 7.4 GA125 – GA132"
+    },
+    {
         "name": "DXP-7.3",
-        "branch": "feature/dxp-7.3"
+        "branch": "feature/dxp-7.3",
+        "liferay": "Liferay DXP 7.3"
     },
     {
         "name": "DXP-2024",
-        "branch": "feature/dxp-2024"
+        "branch": "feature/dxp-2024",
+        "liferay": "Liferay DXP 2024.Q3 – 2025.Q2 (including 2025.Q1 LTS)"
     },
     {
         "name": "DXP-2025",
-        "branch": "feature/dxp-2025"
+        "branch": "feature/dxp-2025",
+        "liferay": "Liferay DXP 2025.Q3 – 2025.Q4"
     },
     {
         "name": "DXP-2026",
-        "branch": "feature/dxp-2026"
-    },
-    {
-        "name": "CE-7.4"
+        "branch": "feature/dxp-2026",
+        "liferay": "Liferay DXP 2026.Q1 LTS – 2026.Q4"
     }
 ]
