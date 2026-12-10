@@ -36,7 +36,7 @@ One source tree per supported Liferay platform. `release.json` maps a platform n
 | CE-7.4 | `develop` *(no `branch` in `release.json` — built from the default branch)* | `7.4.3.132` | `javax` |
 | DXP-2024 | `feature/dxp-2024` | `2024.q4.7` | `javax` |
 | DXP-2025 | `feature/dxp-2025` | `2025.q4.9` | `jakarta` |
-| DXP-2026 | `feature/dxp-2026` | `2026.q2.0` | `jakarta` |
+| DXP-2026 | `feature/dxp-2026` | `2026.q4.2` | `jakarta` |
 | DXP-7.3 | `feature/dxp-7.3` — maintenance only, see below | `7.3.10.u36` | `javax` |
 
 Each branch pins its own `<liferay.bom.version>` and may carry different Java code — Liferay's `DLPreviewRendererProvider`, display-context, and portlet APIs changed across versions. Work happens on `develop`; `master` is the release branch.
