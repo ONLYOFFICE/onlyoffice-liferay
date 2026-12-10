@@ -21,12 +21,12 @@ package com.onlyoffice.liferay.docs.portlet;
 import com.liferay.portal.kernel.portlet.LiferayPortletConfig;
 import com.liferay.portal.kernel.portlet.bridges.mvc.MVCPortlet;
 import com.liferay.portal.kernel.util.JavaConstants;
-
-import java.io.IOException;
 import jakarta.portlet.PortletConfig;
 import jakarta.portlet.PortletException;
 import jakarta.portlet.RenderRequest;
 import jakarta.portlet.RenderResponse;
+
+import java.io.IOException;
 
 
 public abstract class AbstractDefaultPortlet extends MVCPortlet {

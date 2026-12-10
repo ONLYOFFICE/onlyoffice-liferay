@@ -33,6 +33,8 @@ import com.onlyoffice.model.documenteditor.Config;
 import com.onlyoffice.model.documenteditor.config.document.Type;
 import com.onlyoffice.model.documenteditor.config.editorconfig.Mode;
 import com.onlyoffice.service.documenteditor.config.ConfigService;
+import jakarta.servlet.RequestDispatcher;
+import jakarta.servlet.ServletContext;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 
@@ -40,8 +42,6 @@ import java.text.MessageFormat;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
-import jakarta.servlet.RequestDispatcher;
-import jakarta.servlet.ServletContext;
 
 @Component(
         property = "service.ranking:Integer=100",
