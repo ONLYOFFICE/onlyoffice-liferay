@@ -9,6 +9,10 @@ on:
       documentserver_image:
         description: 'Document Server image'
         default: 'onlyoffice/documentserver:latest'
+      run_with_develop:
+        description: 'Run integration-tests from develop instead of the pinned release tag'
+        type: boolean
+        default: false
   push:
     branches: [master]
     paths-ignore:
@@ -82,9 +86,13 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  # `uses:` takes no expressions, so the integration-tests ref cannot come from an input: one job
+  # per ref, picked by run_with_develop. Keep both jobs' `with`/`secrets` identical.
+  # format() because Gitea versions differ on whether a boolean dispatch input is a bool or "true".
   e2e:
     needs: build
-    uses: ONLYOFFICE/integration-tests/.github/workflows/e2e.yml@develop
+    if: ${{ format('{0}', inputs.run_with_develop) != 'true' }}
+    uses: ONLYOFFICE/integration-tests/.github/workflows/e2e.yml@v0.1.0
     with:
       system: liferay
       artifact_name: plugin
@@ -93,4 +101,16 @@ jobs:
     secrets:
       # Only consumed when the resolved image is a liferay/dxp one — the DXP branches enforce
       # a license, the free liferay/portal image does not.
+      liferay_license: ${{ secrets.LIFERAY_LICENSE }}
+
+  e2e-develop:
+    needs: build
+    if: ${{ format('{0}', inputs.run_with_develop) == 'true' }}
+    uses: ONLYOFFICE/integration-tests/.github/workflows/e2e.yml@develop
+    with:
+      system: liferay
+      artifact_name: plugin
+      documentserver_image: ${{ inputs.documentserver_image || 'onlyoffice/documentserver:latest' }}
+      env_overrides: LIFERAY_IMAGE=${{ needs.build.outputs.liferay_image }}
+    secrets:
       liferay_license: ${{ secrets.LIFERAY_LICENSE }}
