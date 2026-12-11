@@ -220,6 +220,15 @@ public class CallbackServiceImpl extends DefaultCallbackService {
                     || currentFileEntry.getLock().getExpirationTime() != 0) {
                 throw e;
             }
+
+            log.info(
+                    MessageFormat.format(
+                            "FileEntry with ID ({0}) is locked in ONLYOFFICE Docs Editor by a co-editor connecting at"
+                                    + " the same time, ignoring the failure to lock it",
+                            String.valueOf(fileEntry.getFileEntryId())
+                    ),
+                    e
+            );
         }
     }
 
