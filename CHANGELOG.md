@@ -11,6 +11,7 @@
 - force save by timer or by command was not saved
 - versions are saved on behalf of the author of the changes, not of the user who closed the editor last
 - co-editors opening a document at the same time could get an error, as their connections fought over the document lock
+- on Liferay DXP 2026.Q1 and later a co-editor joining an open document got an error, and the document lock could expire before the editing session ended
 
 ## 3.1.0
 ## Added
