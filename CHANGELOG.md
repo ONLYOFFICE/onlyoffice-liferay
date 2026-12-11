@@ -10,6 +10,7 @@
 - a document stayed locked when ONLYOFFICE Docs closed the editing session without naming a user
 - force save by timer or by command was not saved
 - versions are saved on behalf of the author of the changes, not of the user who closed the editor last
+- co-editors opening a document at the same time could get an error, as their connections fought over the document lock
 
 ## 3.1.0
 ## Added
