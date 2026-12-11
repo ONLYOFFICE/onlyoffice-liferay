@@ -18,6 +18,8 @@
 
 package com.onlyoffice.liferay.docs.controller;
 
+import com.liferay.portal.kernel.exception.PortalException;
+import com.liferay.portal.kernel.exception.SystemException;
 import com.liferay.portal.kernel.log.Log;
 import com.liferay.portal.kernel.log.LogFactoryUtil;
 import com.onlyoffice.liferay.docs.utils.FileEntryUtils;
@@ -77,9 +79,29 @@ public class CallbackController {
         } catch (Exception e) {
             log.error(e, e);
 
-            return Response.status(Response.Status.BAD_REQUEST).build();
+            // Document Server retries the final save on a 5xx only. A refusal would fail the same way again, while a
+            // failure of the server's own, such as a database transaction conflict, may pass on a retry
+            if (isRefusal(e)) {
+                return Response.status(Response.Status.BAD_REQUEST).build();
+            }
+
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR).build();
         }
 
         return Response.ok("{\"error\": 0}").build();
+    }
+
+    private static boolean isRefusal(final Throwable throwable) {
+        for (Throwable cause = throwable; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SystemException) {
+                return false;
+            }
+
+            if (cause instanceof PortalException) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }
