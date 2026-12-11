@@ -168,7 +168,7 @@ public class CallbackServiceImpl extends DefaultCallbackService {
         // it names whoever closed the editor last, and a force save by timer or by command has none
         List<String> users = callback.getUsers();
         if (users == null || users.isEmpty()) {
-            throw new RuntimeException(
+            throw new PortalException(
                     MessageFormat.format(
                             "Callback for document with key ({0}) names no author of the changes",
                             callback.getKey()
@@ -186,9 +186,9 @@ public class CallbackServiceImpl extends DefaultCallbackService {
         );
     }
 
-    private void requireLockedInEditor(final FileEntry fileEntry, final String key) {
+    private void requireLockedInEditor(final FileEntry fileEntry, final String key) throws PortalException {
         if (!editorLockManager.isLockedInEditor(fileEntry)) {
-            throw new RuntimeException(
+            throw new PortalException(
                     MessageFormat.format(
                             "FileEntry with ID ({0}) is not locked in ONLYOFFICE Docs Editor",
                             String.valueOf(fileEntry.getFileEntryId())
@@ -197,7 +197,7 @@ public class CallbackServiceImpl extends DefaultCallbackService {
         }
 
         if (!editorLockManager.isValidDocumentKey(fileEntry, key)) {
-            throw new RuntimeException(
+            throw new PortalException(
                     MessageFormat.format(
                             "FileEntry with ID ({0}) is locked in ONLYOFFICE Docs Editor, but key ({1}) is not valid",
                             String.valueOf(fileEntry.getFileEntryId()),
@@ -241,7 +241,7 @@ public class CallbackServiceImpl extends DefaultCallbackService {
             }
         } else if (editorLockManager.isLockedInEditor(fileEntry)
                 && !editorLockManager.isValidDocumentKey(fileEntry, key)) {
-            throw new RuntimeException(
+            throw new PortalException(
                     MessageFormat.format(
                             "FileEntry with ID ({0}) is locked in ONLYOFFICE Docs Editor, but key ({1}) is not valid",
                             String.valueOf(fileEntry.getFileEntryId()),
@@ -250,7 +250,7 @@ public class CallbackServiceImpl extends DefaultCallbackService {
             );
         } else {
             if (editorLockManager.isLockedNotInEditor(fileEntry)) {
-                throw new RuntimeException(
+                throw new PortalException(
                         MessageFormat.format(
                                 "FileEntry with ID ({0}) is locked not in ONLYOFFICE Docs Editor",
                                 String.valueOf(fileEntry.getFileEntryId())
@@ -297,7 +297,7 @@ public class CallbackServiceImpl extends DefaultCallbackService {
         }
 
         if (!lockOwnerIsChanged) {
-            throw new RuntimeException(
+            throw new PortalException(
                     MessageFormat.format(
                             "Can not change lock owner for FileEntry with ID ({0}), "
                                     + "no user has access to the write",
