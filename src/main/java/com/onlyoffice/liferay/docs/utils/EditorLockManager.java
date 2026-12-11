@@ -180,24 +180,10 @@ public class EditorLockManager {
                 });
     }
 
-    @SneakyThrows
     public void refreshTimeToExpireLock(final FileEntry fileEntry, final int expirationTime) throws PortalException {
         Lock lock = fileEntry.getLock();
-        String editingMetaAsString = lock.getOwner();
 
-        TransactionInvokerUtil.invoke(
-                TransactionConfig.Factory.create(
-                        Propagation.REQUIRED,
-                        new Class<?>[] {Exception.class}
-                ),
-                () -> {
-
-                    unlockFromEditor(fileEntry);
-
-                    lockInEditor(fileEntry, editingMetaAsString, expirationTime);
-
-                    return null;
-                });
+        dlAppService.refreshFileEntryLock(lock.getUuid(), lock.getCompanyId(), expirationTime);
     }
 
     public EditingMeta parserEditingMeta(final String editingMetaAsString) {
