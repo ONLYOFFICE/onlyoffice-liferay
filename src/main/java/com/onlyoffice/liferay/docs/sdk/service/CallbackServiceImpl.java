@@ -207,10 +207,32 @@ public class CallbackServiceImpl extends DefaultCallbackService {
         }
     }
 
-    private void handlerConnecting(final Callback callback, final FileEntry fileEntry)
-            throws PortalException {
-        String key = callback.getKey();
+    private void handlerConnecting(final Callback callback, final FileEntry fileEntry) throws Exception {
+        try {
+            takeEditorLock(callback.getKey(), fileEntry);
+        } catch (Exception e) {
+            // Co-editors connecting at once take or refresh the same lock concurrently, and the callback that loses
+            // fails on what the other has just written. That is fine as long as the lock ended up as wanted.
+            FileEntry currentFileEntry = dlAppService.getFileEntry(fileEntry.getFileEntryId());
 
+            if (!editorLockManager.isLockedInEditor(currentFileEntry)
+                    || !editorLockManager.isValidDocumentKey(currentFileEntry, callback.getKey())
+                    || currentFileEntry.getLock().getExpirationTime() != 0) {
+                throw e;
+            }
+
+            log.info(
+                    MessageFormat.format(
+                            "FileEntry with ID ({0}) is locked in ONLYOFFICE Docs Editor by a co-editor connecting at"
+                                    + " the same time, ignoring the failure to lock it",
+                            String.valueOf(fileEntry.getFileEntryId())
+                    ),
+                    e
+            );
+        }
+    }
+
+    private void takeEditorLock(final String key, final FileEntry fileEntry) throws PortalException {
         if (editorLockManager.isLockedInEditor(fileEntry) && editorLockManager.isValidDocumentKey(fileEntry, key)) {
             Lock lock = fileEntry.getLock();
 
