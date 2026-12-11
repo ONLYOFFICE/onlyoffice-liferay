@@ -23,6 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.liferay.document.library.kernel.service.DLAppService;
 import com.liferay.portal.kernel.exception.PortalException;
 import com.liferay.portal.kernel.lock.Lock;
+import com.liferay.portal.kernel.lock.LockManager;
 import com.liferay.portal.kernel.repository.model.FileEntry;
 import com.liferay.portal.kernel.service.ServiceContext;
 import com.liferay.portal.kernel.service.ServiceContextThreadLocal;
@@ -47,6 +48,8 @@ public class EditorLockManager {
 
     @Reference
     private DLAppService dlAppService;
+    @Reference
+    private LockManager lockManager;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -95,11 +98,7 @@ public class EditorLockManager {
 
                     // dlAppService.checkOutFileEntry with expirationTime equals 0, lock file entry only on 1 hour
                     if (expirationTime == TIMEOUT_INFINITY) {
-                        dlAppService.refreshFileEntryLock(
-                                checkOutFileEntry.getLock().getUuid(),
-                                checkOutFileEntry.getLock().getCompanyId(),
-                                TIMEOUT_INFINITY
-                        );
+                        refreshLock(checkOutFileEntry.getLock(), TIMEOUT_INFINITY);
                     }
 
                     return null;
@@ -181,9 +180,7 @@ public class EditorLockManager {
     }
 
     public void refreshTimeToExpireLock(final FileEntry fileEntry, final int expirationTime) throws PortalException {
-        Lock lock = fileEntry.getLock();
-
-        dlAppService.refreshFileEntryLock(lock.getUuid(), lock.getCompanyId(), expirationTime);
+        refreshLock(fileEntry.getLock(), expirationTime);
     }
 
     public EditingMeta parserEditingMeta(final String editingMetaAsString) {
@@ -202,6 +199,12 @@ public class EditorLockManager {
         } catch (JsonProcessingException e) {
             return null;
         }
+    }
+
+    private void refreshLock(final Lock lock, final int expirationTime) throws PortalException {
+        // Not dlAppService.refreshFileEntryLock: since DXP 2026.Q1 it turns expirationTime 0 into the default lock
+        // timeout and lets only the lock owner refresh, while co-editors connecting refresh the owner's lock
+        lockManager.refresh(lock.getUuid(), lock.getCompanyId(), expirationTime);
     }
 
     private String generateEditingKey(final FileEntry fileEntry) {
