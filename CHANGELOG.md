@@ -16,6 +16,7 @@
 - co-editors opening a document at the same time could get an error, as their connections fought over the document lock
 - on Liferay DXP 2026.Q1 and later a co-editor joining an open document got an error, and the document lock could expire before the editing session ended
 - changes were not saved when saving them after the editing session failed on a temporary server error, such as a database transaction conflict: ONLYOFFICE Docs now retries such a save
+- the "Server address for internal requests from ONLYOFFICE Docs" setting was ignored since 3.0.0: ONLYOFFICE Docs always got the external address of the portal. Check the value of this setting before updating, as it takes effect again
 
 ## 3.1.0
 ## Added
