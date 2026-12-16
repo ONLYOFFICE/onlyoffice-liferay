@@ -67,7 +67,7 @@ public class UrlManagerImpl extends DefaultUrlManager {
             FileEntry fileEntry = fileVersion.getFileEntry();
             User user = userService.getCurrentUser();
 
-            return UriBuilder.fromUri(getLiferayBaseUrl(false))
+            return UriBuilder.fromUri(getLiferayBaseUrl())
                     .path("/o/onlyoffice-docs/download/{groupId}/{uuid}")
                     .queryParam("version", fileVersion.getVersion())
                     .queryParam("userId", user.getUserId())
@@ -84,7 +84,7 @@ public class UrlManagerImpl extends DefaultUrlManager {
             FileVersion fileVersion = dlAppService.getFileVersion(Long.parseLong(fileId));
             FileEntry fileEntry = fileVersion.getFileEntry();
 
-            return UriBuilder.fromUri(getLiferayBaseUrl(false))
+            return UriBuilder.fromUri(getLiferayBaseUrl())
                     .path("/o/onlyoffice-docs/callback/{groupId}/{uuid}")
                     .build(fileEntry.getGroupId(), fileEntry.getUuid())
                     .toString();
@@ -126,15 +126,13 @@ public class UrlManagerImpl extends DefaultUrlManager {
         return portletURL.toString();
     }
 
-    private String getLiferayBaseUrl(final Boolean inner) {
-        ServiceContext serviceContext = ServiceContextThreadLocal.getServiceContext();
-
+    private String getLiferayBaseUrl() {
         String productInnerUrl = getSettingsManager().getSetting(SettingsConstants.PRODUCT_INNER_URL);
 
-        if (inner && productInnerUrl != null && !productInnerUrl.isEmpty()) {
+        if (productInnerUrl != null && !productInnerUrl.isEmpty()) {
             return sanitizeUrl(productInnerUrl);
         } else {
-            return sanitizeUrl(serviceContext.getPortalURL());
+            return sanitizeUrl(ServiceContextThreadLocal.getServiceContext().getPortalURL());
         }
     }
 }
