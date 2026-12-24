@@ -46,16 +46,16 @@ Ensure ONLYOFFICE Docs is running and accessible to both Liferay instance and us
 
 ### 🖥️ Self-hosted version
 
-- **Community Edition (Free):** [Docker guide](https://github.com/ONLYOFFICE/Docker-DocumentServer) or [manual installation](https://helpcenter.onlyoffice.com/installation/docs-community-install-ubuntu.aspx)
+- **Community Edition (Free):** [Docker guide](https://github.com/ONLYOFFICE/Docker-DocumentServer) or [manual installation](https://helpcenter.onlyoffice.com/docs/installation/community/linux/installing/install-ubuntu)
 - **Enterprise Edition:** [Installation guide](https://helpcenter.onlyoffice.com/docs/installation/enterprise)
 
 Community Edition vs Enterprise Edition comparison can be found [here](#onlyoffice-docs-editions).
 
 ### ☁️ Cloud
 
-Use **ONLYOFFICE Docs Cloud** if you prefer not to maintain your own server — no installation or configuration required.
+Use **ONLYOFFICE Docs Connect** if you prefer not to maintain your own server — no installation or configuration required.
 
-👉 [Get started here](https://www.onlyoffice.com/docs-registration)
+👉 [Get started here](https://www.onlyoffice.com/signup)
 
 ## Supported Liferay versions 📦
 
@@ -91,7 +91,7 @@ Simply run `gradle build`. Output .jar will be placed inside `build/libs` direct
 
 The ONLYOFFICE integration follows the API documented [here](https://api.onlyoffice.com/docs/docs-api/get-started/basic-concepts/):
 
-* User navigates to a *Documents and Media* section within Liferay and selects the `Edit in ONLYOFFICE` action.
+* User navigates to a *Documents and Media* section within Liferay and selects the `Edit with ONLYOFFICE` action.
 * Liferay prepares a JSON object for the Document Server with the following properties:
   * **url**: the URL that ONLYOFFICE Document Server uses to download the document,
   * **callbackUrl**: the URL that ONLYOFFICE Document Server informs about status of the document editing;
@@ -117,7 +117,7 @@ The table below will help you to make the right choice.
 | Pricing and licensing | Community Edition | Enterprise Edition |
 | ------------- | ------------- | ------------- |
 | | [Get it now](https://www.onlyoffice.com/download-community?utm_source=github&utm_medium=cpc&utm_campaign=GitHubLiferay#docs-community)  | [Start Free Trial](https://www.onlyoffice.com/download?utm_source=github&utm_medium=cpc&utm_campaign=GitHubLiferay#docs-enterprise)  |
-| Cost  | FREE  | [Go to the pricing page](https://www.onlyoffice.com/docs-enterprise-prices?utm_source=github&utm_medium=cpc&utm_campaign=GitHubLiferay)  |
+| Cost  | FREE  | [Go to the pricing page](https://www.onlyoffice.com/pricing?utm_source=github&utm_medium=cpc&utm_campaign=GitHubLiferay)  |
 | Number of users | up to 20 recommended | As in chosen pricing plan |
 | License | GNU AGPL v.3 | Proprietary |
 | **Support** | **Community Edition** | **Enterprise Edition** |
